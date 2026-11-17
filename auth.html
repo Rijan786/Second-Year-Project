@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description"
+    content="Sign in or create your Sangai account to find trusted companions for coffee, travel, events, and more.">
+  <title>Sangai संगै — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="auth.css">
+</head>
+
+<body>
+
+  <!-- ===== AUTH PAGE ===== -->
+  <div class="auth-page">
+
+    <!-- Left Panel — Branding -->
+    <div class="auth-brand-panel">
+      <div class="auth-brand-bg">
+        <img src="Images/auth-bg.jpg" alt="" class="auth-brand-bg-img">
+        <div class="auth-brand-overlay"></div>
+      </div>
+      <div class="auth-brand-content">
+        <a href="index.html" class="auth-brand-logo">
+          <img src="Images/Logo.png" alt="Sangai Logo" class="auth-brand-logo-img">
+        </a>
+        <div class="auth-brand-text">
+          <h1 class="auth-brand-title">Real People.<br>Meaningful Moments.</h1>
+          <p class="auth-brand-subtitle">Find trusted companions for coffee, travel, events, hobbies or simply good
+            conversation.</p>
+        </div>
+        <div class="auth-brand-features">
+          <div class="auth-feature">
+            <div class="auth-feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <span>Verified Companions</span>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <span>Local Experiences</span>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z">
+                </path>
+              </svg>
+            </div>
+            <span>Trusted Community</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel — Auth Forms -->
+    <div class="auth-form-panel">
+      <div class="auth-form-container">
+
+        <!-- Back to Home -->
+        <a href="index.html" class="auth-back-link" id="authBackLink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" width="18" height="18">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </a>
+
+        <!-- Tab Switcher -->
+        <div class="auth-tabs" id="authTabs">
+          <button type="button" class="auth-tab active" data-tab="login" id="tabLogin">Sign In</button>
+          <button type="button" class="auth-tab" data-tab="signup" id="tabSignup">Sign Up</button>
+          <div class="auth-tab-indicator" id="tabIndicator"></div>
+        </div>
+
+        <!-- ===== LOGIN FORM ===== -->
+        <div class="auth-form-wrapper active" id="loginForm">
+          <h2 class="auth-form-title">Welcome back!</h2>
+          <p class="auth-form-desc">Sign in to find your next companion</p>
+
+          <!-- Social Auth -->
+          <div class="auth-social-buttons">
+            <button class="auth-social-btn google" id="googleLoginBtn" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+                  fill="#4285F4" />
+                <path
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  fill="#34A853" />
+                <path
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                  fill="#FBBC05" />
+                <path
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                  fill="#EA4335" />
+              </svg>
+              Continue with Google
+            </button>
+            <button class="auth-social-btn github" id="githubLoginBtn" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path
+                  d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+              </svg>
+              Continue with GitHub
+            </button>
+          </div>
+
+          <div class="auth-divider">
+            <span>or</span>
+          </div>
+
+          <!-- Phone / Email Toggle -->
+          <div class="auth-method-toggle" id="loginMethodToggle">
+            <button type="button" class="method-btn active" data-method="email" id="loginEmailMethod">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              Email
+            </button>
+            <button type="button" class="method-btn" data-method="phone" id="loginPhoneMethod">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              Phone
+            </button>
+          </div>
+
+          <!-- Email Login -->
+          <form class="auth-fields" id="loginEmailFields">
+            <div class="auth-input-group">
+              <label for="loginEmail" class="auth-label">Email address</label>
+              <div class="auth-input-wrapper">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="loginPassword" class="auth-label">Password</label>
+              <div class="auth-input-wrapper">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required
+                  autocomplete="current-password">
+                <button type="button" class="auth-password-toggle" id="loginPasswordToggle"
+                  aria-label="Toggle password visibility">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    style="display:none">
+                    <path
+                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                    </path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="auth-extras">
+              <label class="auth-remember">
+                <input type="checkbox" id="rememberMe">
+                <span class="auth-checkbox"></span>
+                Remember me
+              </label>
+              <a href="#" class="auth-forgot" id="forgotPassword">Forgot password?</a>
+            </div>
+            <button type="submit" class="auth-submit-btn" id="loginSubmitBtn">
+              <span>Sign In</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Phone Login -->
+          <form class="auth-fields hidden" id="loginPhoneFields">
+            <div class="auth-input-group">
+              <label for="loginPhone" class="auth-label">Phone number</label>
+              <div class="auth-input-wrapper phone-input">
+                <div class="phone-prefix" id="loginPhonePrefix">
+                  <span class="phone-flag">🇳🇵</span>
+                  <span class="phone-code">+977</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+                <input type="tel" id="loginPhone" placeholder="98XXXXXXXX" required autocomplete="tel">
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="loginPhonePassword" class="auth-label">Password</label>
+              <div class="auth-input-wrapper">
+                <input type="password" id="loginPhonePassword" placeholder="Enter your password" required autocomplete="current-password">
+              </div>
+            </div>
+            <button type="submit" class="auth-submit-btn" id="sendOtpLoginBtn">
+              <span>Sign In</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <p class="auth-switch-text">
+            Don't have an account? <button type="button" class="auth-switch-btn" id="switchToSignup">Create one</button>
+          </p>
+        </div>
+
+        <!-- ===== SIGNUP FORM ===== -->
+        <div class="auth-form-wrapper" id="signupForm">
+          <h2 class="auth-form-title">Join Sangai</h2>
+          <p class="auth-form-desc">Create your account and start connecting</p>
+
+          <!-- Social Auth -->
+          <div class="auth-social-buttons">
+            <button class="auth-social-btn google" id="googleSignupBtn" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+                  fill="#4285F4" />
+                <path
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  fill="#34A853" />
+                <path
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                  fill="#FBBC05" />
+                <path
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                  fill="#EA4335" />
+              </svg>
+              Sign up with Google
+            </button>
+            <button class="auth-social-btn github" id="githubSignupBtn" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path
+                  d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+              </svg>
+              Sign up with GitHub
+            </button>
+          </div>
+
+          <div class="auth-divider">
+            <span>or</span>
+          </div>
+
+          <!-- Phone / Email Toggle -->
+          <div class="auth-method-toggle" id="signupMethodToggle">
+            <button type="button" class="method-btn active" data-method="email" id="signupEmailMethod">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              Email
+            </button>
+            <button type="button" class="method-btn" data-method="phone" id="signupPhoneMethod">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              Phone
+            </button>
+          </div>
+
+          <!-- Email Signup -->
+          <form class="auth-fields" id="signupEmailFields">
+            <div class="auth-input-group">
+              <label for="signupName" class="auth-label">Full name</label>
+              <div class="auth-input-wrapper">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text" id="signupName" placeholder="Your full name" required autocomplete="name">
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="signupEmail" class="auth-label">Email address</label>
+              <div class="auth-input-wrapper">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email">
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="signupPassword" class="auth-label">Password</label>
+              <div class="auth-input-wrapper">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input type="password" id="signupPassword" placeholder="Create a password (8+ characters)" minlength="8"
+                  maxlength="128" required autocomplete="new-password">
+                <button type="button" class="auth-password-toggle" id="signupPasswordToggle"
+                  aria-label="Toggle password visibility">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    style="display:none">
+                    <path
+                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                    </path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="password-strength" id="passwordStrength">
+                <div class="strength-bars">
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                  <div class="strength-bar"></div>
+                </div>
+                <span class="strength-text" id="strengthText"></span>
+              </div>
+            </div>
+            <label class="auth-terms">
+              <input type="checkbox" id="agreeTerms" required>
+              <span class="auth-checkbox"></span>
+              I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </label>
+            <button type="submit" class="auth-submit-btn" id="signupSubmitBtn">
+              <span>Create Account</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Phone Signup -->
+          <form class="auth-fields hidden" id="signupPhoneFields">
+            <div class="auth-input-group">
+              <label for="signupPhoneName" class="auth-label">Full name</label>
+              <div class="auth-input-wrapper">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text" id="signupPhoneName" placeholder="Your full name" required autocomplete="name">
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="signupPhone" class="auth-label">Phone number</label>
+              <div class="auth-input-wrapper phone-input">
+                <div class="phone-prefix" id="signupPhonePrefix">
+                  <span class="phone-flag">🇳🇵</span>
+                  <span class="phone-code">+977</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+                <input type="tel" id="signupPhone" placeholder="98XXXXXXXX" required autocomplete="tel">
+              </div>
+            </div>
+            <button type="button" class="auth-switch-btn" id="sendPhoneCodeBtn">Send verification code</button>
+            <div class="auth-input-group hidden" id="phoneVerificationCodeGroup">
+              <label for="signupPhoneCode" class="auth-label">SMS verification code</label>
+              <div class="auth-input-wrapper">
+                <input type="text" id="signupPhoneCode" placeholder="Enter verification code" inputmode="numeric"
+                  autocomplete="one-time-code" pattern="[0-9]{4,10}" disabled>
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="signupPhonePassword" class="auth-label">Password</label>
+              <div class="auth-input-wrapper">
+                <input type="password" id="signupPhonePassword" placeholder="Create a password (8+ characters)" minlength="8" required autocomplete="new-password">
+              </div>
+            </div>
+            <label class="auth-terms">
+              <input type="checkbox" id="agreeTermsPhone" required>
+              <span class="auth-checkbox"></span>
+              I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </label>
+            <button type="submit" class="auth-submit-btn" id="sendOtpSignupBtn">
+              <span>Create Account</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <p class="auth-switch-text">
+            Already have an account? <button type="button" class="auth-switch-btn" id="switchToLogin">Sign in</button>
+          </p>
+        </div>
+
+        <div class="auth-form-wrapper" id="resetForm">
+          <h2 class="auth-form-title">Reset your password</h2>
+          <p class="auth-form-desc">Choose a new password for your Sangai account.</p>
+          <form class="auth-fields" id="passwordResetForm">
+            <div class="auth-input-group">
+              <label for="resetPassword" class="auth-label">New password</label>
+              <div class="auth-input-wrapper">
+                <input type="password" id="resetPassword" placeholder="At least 8 characters" minlength="8"
+                  maxlength="128" required autocomplete="new-password">
+              </div>
+            </div>
+            <div class="auth-input-group">
+              <label for="resetPasswordConfirm" class="auth-label">Confirm new password</label>
+              <div class="auth-input-wrapper">
+                <input type="password" id="resetPasswordConfirm" placeholder="Re-enter your new password"
+                  minlength="8" maxlength="128" required autocomplete="new-password">
+              </div>
+            </div>
+            <button type="submit" class="auth-submit-btn">
+              <span>Reset Password</span>
+            </button>
+          </form>
+          <p class="auth-switch-text">
+            Remembered your password? <button type="button" class="auth-switch-btn" id="resetBackToLogin">Sign in</button>
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Auth feedback toast -->
+  <div class="auth-toast" id="authToast" role="status" aria-live="polite">
+    <div class="toast-icon">
+      <svg class="toast-success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <svg class="toast-error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </div>
+    <span class="toast-message" id="toastMessage"></span>
+  </div>
+<script src="auth.js" defer></script>
+</body>
+
+</html>
