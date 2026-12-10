@@ -3,51 +3,28 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
-const { DatabaseSync } = require("node:sqlite");
+const envFile = path.join(__dirname, ".env");
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+const { database, dataDirectory } = require("./config/database");
 
 const scrypt = promisify(crypto.scrypt);
 const root = __dirname;
 const port = Number(process.env.PORT) || 5000;
-const dataDirectory = path.join(root, "data");
 const accountsFile = path.join(dataDirectory, "accounts.json");
-const databaseFile = process.env.DB_PATH || path.join(dataDirectory, "accounts.sqlite");
 const attempts = new Map();
 const oauthStates = new Map();
+const adminSessions = new Map();
 const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
 const oauthStateLifetime = 10 * 60 * 1000;
-
-fs.mkdirSync(dataDirectory, { recursive: true });
-fs.mkdirSync(path.dirname(path.resolve(databaseFile)), { recursive: true });
-const database = new DatabaseSync(databaseFile);
-database.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
-  CREATE TABLE IF NOT EXISTS accounts (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    email TEXT UNIQUE COLLATE NOCASE,
-    phone TEXT UNIQUE,
-    salt TEXT,
-    password_hash TEXT,
-    providers TEXT NOT NULL DEFAULT '{}',
-    created_at TEXT NOT NULL,
-    phone_verified INTEGER NOT NULL DEFAULT 0
-  );
-  CREATE TABLE IF NOT EXISTS sessions (
-    id TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    expires_at INTEGER NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS password_resets (
-    token_hash TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    expires_at INTEGER NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS schema_migrations (
-    name TEXT PRIMARY KEY,
-    applied_at TEXT NOT NULL
-  );
-`);
+const adminSessionLifetime = 8 * 60 * 60 * 1000;
+const maxProfilePictureBytes = 1024 * 1024;
+const maxProfileRequestBytes = 8_500_000;
+const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+const adminPassword = String(process.env.ADMIN_PASSWORD || "");
+const adminPasswordSalt = crypto.randomBytes(16);
+const adminPasswordHash = adminPassword
+  ? crypto.scryptSync(adminPassword, adminPasswordSalt, 64)
+  : null;
 
 function accountFromRow(row) {
   if (!row) return null;
@@ -151,6 +128,46 @@ function normalizePhone(value) {
   return `+977${digits}`;
 }
 
+function normalizeProfilePhone(value) {
+  const phone = String(value || "").trim().replace(/[\s()-]/g, "");
+  if (!phone) return "";
+  if (/^9[78]\d{8}$/.test(phone)) return `+977${phone}`;
+  if (/^9779[78]\d{8}$/.test(phone)) return `+${phone}`;
+  if (!/^\+?[1-9]\d{6,14}$/.test(phone)) return null;
+  return phone.startsWith("+") ? phone : `+${phone}`;
+}
+
+function parseProfilePicture(value) {
+  if (value === null || value === "") return { data: null, type: null };
+  if (typeof value !== "string") return null;
+
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) return null;
+  const data = Buffer.from(match[2], "base64");
+  if (data.length === 0 || data.length > maxProfilePictureBytes || data.toString("base64") !== match[2]) {
+    return null;
+  }
+
+  const isJpeg = match[1] === "image/jpeg" && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
+  const isPng = match[1] === "image/png" && data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const isWebp = match[1] === "image/webp" &&
+    data.toString("ascii", 0, 4) === "RIFF" &&
+    data.toString("ascii", 8, 12) === "WEBP";
+  if (!isJpeg && !isPng && !isWebp) return null;
+  return { data, type: match[1] };
+}
+
+function getProfilePhotos(userId) {
+  return database.prepare(`
+    SELECT image, image_type
+    FROM account_profile_photos
+    WHERE user_id = ?
+    ORDER BY position
+  `).all(userId).map(photo =>
+    `data:${photo.image_type};base64,${Buffer.from(photo.image).toString("base64")}`
+  );
+}
+
 function publicAccount(account) {
   return { id: account.id, name: account.name, email: account.email, phone: account.phone };
 }
@@ -165,19 +182,26 @@ function sendJson(response, status, value, headers = {}) {
   response.end(JSON.stringify(value));
 }
 
-function readBody(request) {
+function readBody(request, maxBytes = 16_384) {
   return new Promise((resolve, reject) => {
-    let body = "";
+    const chunks = [];
+    let bodyBytes = 0;
+    let tooLarge = false;
     request.on("data", chunk => {
-      body += chunk;
-      if (body.length > 16_384) {
+      if (tooLarge) return;
+      bodyBytes += chunk.length;
+      if (bodyBytes > maxBytes) {
+        tooLarge = true;
         reject(new Error("Request is too large."));
-        request.destroy();
+        request.resume();
+        return;
       }
+      chunks.push(chunk);
     });
     request.on("end", () => {
+      if (tooLarge) return;
       try {
-        resolve(JSON.parse(body || "{}"));
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"));
       } catch {
         reject(new Error("Invalid request."));
       }
@@ -220,6 +244,34 @@ function createSession(account, rememberMe, secure = false) {
 
 function secureCookies() {
   return new URL(process.env.APP_URL || `http://127.0.0.1:${port}`).protocol === "https:";
+}
+
+function getAdminSession(request) {
+  const cookies = Object.fromEntries((request.headers.cookie || "").split(";").map(part => {
+    const [key, ...value] = part.trim().split("=");
+    return [key, value.join("=")];
+  }));
+  const token = cookies.sangai_admin_session;
+  if (!token) return null;
+
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const expiresAt = adminSessions.get(tokenHash);
+  if (!expiresAt || expiresAt <= Date.now()) {
+    adminSessions.delete(tokenHash);
+    return null;
+  }
+  return { email: adminEmail };
+}
+
+function createAdminSession(secure) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  const expiresAt = Date.now() + adminSessionLifetime;
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  for (const [hash, expiry] of adminSessions) {
+    if (expiry <= Date.now()) adminSessions.delete(hash);
+  }
+  adminSessions.set(tokenHash, expiresAt);
+  return `sangai_admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${Math.floor(adminSessionLifetime / 1000)}${secure ? "; Secure" : ""}`;
 }
 
 function oauthConfig(provider) {
@@ -485,6 +537,96 @@ async function handleApi(request, response, url) {
     return sendJson(response, 200, { user: publicAccount(activeSession.account) });
   }
 
+  if (request.method === "GET" && route === "/profile") {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+
+    const profile = database.prepare(`
+      SELECT location, bio, profile_phone, interests, profile_picture,
+        profile_picture_type, profile_completed_at
+      FROM account_profiles
+      WHERE user_id = ?
+    `).get(activeSession.account.id);
+    const picture = profile?.profile_picture
+      ? `data:${profile.profile_picture_type};base64,${Buffer.from(profile.profile_picture).toString("base64")}`
+      : null;
+
+    return sendJson(response, 200, {
+      user: publicAccount(activeSession.account),
+      profile: {
+        location: profile?.location || "",
+        bio: profile?.bio || "",
+        profilePhone: profile?.profile_phone || (!profile?.profile_completed_at ? activeSession.account.phone || "" : ""),
+        interests: profile?.interests || "",
+        profilePictureDataUrl: picture,
+        galleryPhotos: getProfilePhotos(activeSession.account.id)
+      },
+      isComplete: Boolean(profile?.profile_completed_at)
+    }, { "Cache-Control": "no-store" });
+  }
+
+  if (request.method === "GET" && route.startsWith("/profiles/")) {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+
+    const publicProfileMatch = /^\/profiles\/([a-f\d-]{36})$/i.exec(route);
+    const account = publicProfileMatch ? findAccountById(publicProfileMatch[1]) : null;
+    const profile = account ? database.prepare(`
+      SELECT location, bio, interests, profile_picture, profile_picture_type,
+        profile_completed_at
+      FROM account_profiles
+      WHERE user_id = ?
+    `).get(account.id) : null;
+    if (!account || !profile?.profile_completed_at) {
+      return sendJson(response, 404, { message: "This profile is not available." });
+    }
+
+    const profilePictureDataUrl = profile.profile_picture
+      ? `data:${profile.profile_picture_type};base64,${Buffer.from(profile.profile_picture).toString("base64")}`
+      : null;
+    return sendJson(response, 200, {
+      user: { id: account.id, name: account.name },
+      profile: {
+        location: profile.location || "",
+        bio: profile.bio || "",
+        interests: profile.interests || "",
+        profilePictureDataUrl,
+        galleryPhotos: getProfilePhotos(account.id)
+      }
+    }, { "Cache-Control": "no-store" });
+  }
+
+  if (request.method === "GET" && route === "/dashboard") {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+
+    const userId = activeSession.account.id;
+    const profile = database.prepare(
+      "SELECT location, bio FROM account_profiles WHERE user_id = ?"
+    ).get(userId) || { location: "", bio: "" };
+    const settings = database.prepare(
+      "SELECT email_updates, sms_updates FROM account_settings WHERE user_id = ?"
+    ).get(userId) || { email_updates: 1, sms_updates: 0 };
+    const bookings = database.prepare(`
+      SELECT id, activity, companion, location, booking_date AS date,
+        booking_time AS time, notes, status, created_at AS createdAt
+      FROM bookings
+      WHERE user_id = ?
+      ORDER BY booking_date, booking_time, created_at
+    `).all(userId);
+
+    return sendJson(response, 200, {
+      user: publicAccount(activeSession.account),
+      memberSince: activeSession.account.createdAt,
+      profile,
+      settings: {
+        emailUpdates: Boolean(settings.email_updates),
+        smsUpdates: Boolean(settings.sms_updates)
+      },
+      bookings
+    });
+  }
+
   if (request.method === "POST" && route === "/logout") {
     const activeSession = getSession(request);
     if (activeSession) database.prepare("DELETE FROM sessions WHERE id = ?").run(activeSession.sessionId);
@@ -494,13 +636,284 @@ async function handleApi(request, response, url) {
   }
 
   if (request.method !== "POST") return sendJson(response, 405, { message: "Method not allowed." });
-  if (!allowAttempt(request)) return sendJson(response, 429, { message: "Too many attempts. Try again in 15 minutes." });
+  if (["/phone/send-code", "/register", "/login", "/forgot-password", "/reset-password"].includes(route) &&
+      !allowAttempt(request)) {
+    return sendJson(response, 429, { message: "Too many attempts. Try again in 15 minutes." });
+  }
 
   let body;
   try {
-    body = await readBody(request);
+    body = await readBody(request, route === "/profile" ? maxProfileRequestBytes : 16_384);
   } catch (error) {
     return sendJson(response, 400, { message: error.message });
+  }
+
+  if (route === "/profile") {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return sendJson(response, 400, { message: "Enter valid profile details." });
+    }
+
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const userId = activeSession.account.id;
+    const existingProfile = database.prepare(`
+      SELECT location, bio, profile_phone, interests, profile_picture,
+        profile_picture_type, profile_completed_at
+      FROM account_profiles
+      WHERE user_id = ?
+    `).get(userId);
+    const location = body.location === undefined
+      ? existingProfile?.location || ""
+      : typeof body.location === "string" ? body.location.trim() : null;
+    const bio = body.bio === undefined
+      ? existingProfile?.bio || ""
+      : typeof body.bio === "string" ? body.bio.trim() : null;
+    const interests = body.interests === undefined
+      ? existingProfile?.interests || ""
+      : typeof body.interests === "string" ? body.interests.trim() : null;
+    const profilePhone = Object.hasOwn(body, "profilePhone")
+      ? normalizeProfilePhone(body.profilePhone)
+      : existingProfile?.profile_phone || "";
+    let profilePicture = existingProfile?.profile_picture || null;
+    let profilePictureType = existingProfile?.profile_picture_type || null;
+    let galleryPhotos;
+
+    if (name.length < 2 || name.length > 80) {
+      return sendJson(response, 400, { message: "Enter a name between 2 and 80 characters." });
+    }
+    if (profilePhone === null) {
+      return sendJson(response, 400, { message: "Enter a valid phone number, including its country code." });
+    }
+    if (location === null || bio === null || interests === null) {
+      return sendJson(response, 400, { message: "Enter profile details as text." });
+    }
+    if (body.completeProfile !== undefined && typeof body.completeProfile !== "boolean") {
+      return sendJson(response, 400, { message: "Choose whether to complete your profile." });
+    }
+    if (location.length > 120) return sendJson(response, 400, { message: "Location must be 120 characters or fewer." });
+    if (bio.length > 500) return sendJson(response, 400, { message: "About you must be 500 characters or fewer." });
+    if (interests.length > 300) return sendJson(response, 400, { message: "Interests must be 300 characters or fewer." });
+
+    const completeProfile = body.completeProfile === true;
+    if (completeProfile && location.length < 2) {
+      return sendJson(response, 400, { message: "Enter a location between 2 and 120 characters." });
+    }
+    if (completeProfile && bio.length < 10) {
+      return sendJson(response, 400, { message: "Write a short bio of at least 10 characters." });
+    }
+    if (completeProfile && interests.length < 2) {
+      return sendJson(response, 400, { message: "Add at least one interest or activity." });
+    }
+
+    if (Object.hasOwn(body, "profilePicture")) {
+      const parsedPicture = parseProfilePicture(body.profilePicture);
+      if (!parsedPicture) {
+        return sendJson(response, 400, { message: "Choose a PNG, JPEG, or WebP profile picture no larger than 1 MB." });
+      }
+      profilePicture = parsedPicture.data;
+      profilePictureType = parsedPicture.type;
+    }
+    if (Object.hasOwn(body, "galleryPhotos")) {
+      if (!Array.isArray(body.galleryPhotos) || body.galleryPhotos.length > 5) {
+        return sendJson(response, 400, { message: "Choose up to 5 gallery photos." });
+      }
+      galleryPhotos = [];
+      for (const galleryPhoto of body.galleryPhotos) {
+        const parsedPhoto = parseProfilePicture(galleryPhoto);
+        if (!parsedPhoto || !parsedPhoto.data) {
+          return sendJson(response, 400, { message: "Choose PNG, JPEG, or WebP gallery photos no larger than 1 MB each." });
+        }
+        galleryPhotos.push(parsedPhoto);
+      }
+    }
+
+    const updatedAt = new Date().toISOString();
+    const profileCompletedAt = completeProfile
+      ? updatedAt
+      : existingProfile?.profile_completed_at || null;
+    database.exec("BEGIN");
+    try {
+      database.prepare("UPDATE accounts SET name = ? WHERE id = ?").run(name, userId);
+      database.prepare(`
+        INSERT INTO account_profiles (
+          user_id, location, bio, profile_phone, interests, profile_picture,
+          profile_picture_type, profile_completed_at, updated_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+          location = excluded.location,
+          bio = excluded.bio,
+          profile_phone = excluded.profile_phone,
+          interests = excluded.interests,
+          profile_picture = excluded.profile_picture,
+          profile_picture_type = excluded.profile_picture_type,
+          profile_completed_at = excluded.profile_completed_at,
+          updated_at = excluded.updated_at
+      `).run(
+        userId,
+        location,
+        bio,
+        profilePhone,
+        interests,
+        profilePicture,
+        profilePictureType,
+        profileCompletedAt,
+        updatedAt
+      );
+      if (galleryPhotos) {
+        database.prepare("DELETE FROM account_profile_photos WHERE user_id = ?").run(userId);
+        const insertGalleryPhoto = database.prepare(`
+          INSERT INTO account_profile_photos (user_id, position, image, image_type)
+          VALUES (?, ?, ?, ?)
+        `);
+        galleryPhotos.forEach((photo, position) => {
+          insertGalleryPhoto.run(userId, position, photo.data, photo.type);
+        });
+      }
+      database.exec("COMMIT");
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
+
+    const updatedAccount = findAccountById(activeSession.account.id);
+    const savedPicture = profilePicture
+      ? `data:${profilePictureType};base64,${Buffer.from(profilePicture).toString("base64")}`
+      : null;
+    return sendJson(response, 200, {
+      message: "Profile updated.",
+      user: publicAccount(updatedAccount),
+      profile: {
+        location,
+        bio,
+        profilePhone,
+        interests,
+        profilePictureDataUrl: savedPicture,
+        galleryPhotos: getProfilePhotos(userId)
+      },
+      isComplete: Boolean(profileCompletedAt)
+    }, { "Cache-Control": "no-store" });
+  }
+
+  if (route === "/settings") {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+    if (typeof body.emailUpdates !== "boolean" || typeof body.smsUpdates !== "boolean") {
+      return sendJson(response, 400, { message: "Choose valid notification preferences." });
+    }
+
+    const updatedAt = new Date().toISOString();
+    database.prepare(`
+      INSERT INTO account_settings (user_id, email_updates, sms_updates, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        email_updates = excluded.email_updates,
+        sms_updates = excluded.sms_updates,
+        updated_at = excluded.updated_at
+    `).run(
+      activeSession.account.id,
+      Number(body.emailUpdates),
+      Number(body.smsUpdates),
+      updatedAt
+    );
+    return sendJson(response, 200, {
+      message: "Settings saved.",
+      settings: { emailUpdates: body.emailUpdates, smsUpdates: body.smsUpdates }
+    });
+  }
+
+  if (route === "/bookings") {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+
+    const activity = String(body.activity || "").trim();
+    const companion = String(body.companion || "").trim();
+    const location = String(body.location || "").trim();
+    const bookingDate = String(body.date || "");
+    const bookingTime = String(body.time || "");
+    const notes = String(body.notes || "").trim();
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bookingDate);
+    const timeParts = /^(\d{2}):(\d{2})$/.exec(bookingTime);
+    const dateIsValid = dateParts && new Date(Date.UTC(
+      Number(dateParts[1]),
+      Number(dateParts[2]) - 1,
+      Number(dateParts[3])
+    )).toISOString().slice(0, 10) === bookingDate;
+    const timeIsValid = timeParts && Number(timeParts[1]) < 24 && Number(timeParts[2]) < 60;
+
+    if (activity.length < 2 || activity.length > 100) {
+      return sendJson(response, 400, { message: "Describe the activity in 2 to 100 characters." });
+    }
+    if (companion.length > 80) return sendJson(response, 400, { message: "Companion name must be 80 characters or fewer." });
+    if (location.length < 2 || location.length > 120) {
+      return sendJson(response, 400, { message: "Enter a location between 2 and 120 characters." });
+    }
+    if (!dateIsValid || !timeIsValid) return sendJson(response, 400, { message: "Choose a valid date and time." });
+    if (notes.length > 500) return sendJson(response, 400, { message: "Notes must be 500 characters or fewer." });
+
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    if (bookingDate < today || (bookingDate === today && bookingTime <= currentTime)) {
+      return sendJson(response, 400, { message: "Choose a future date and time." });
+    }
+
+    const booking = {
+      id: crypto.randomUUID(),
+      userId: activeSession.account.id,
+      activity,
+      companion,
+      location,
+      bookingDate,
+      bookingTime,
+      notes,
+      status: "Pending",
+      createdAt: new Date().toISOString()
+    };
+    database.prepare(`
+      INSERT INTO bookings (
+        id, user_id, activity, companion, location, booking_date, booking_time, notes, status, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      booking.id,
+      booking.userId,
+      booking.activity,
+      booking.companion,
+      booking.location,
+      booking.bookingDate,
+      booking.bookingTime,
+      booking.notes,
+      booking.status,
+      booking.createdAt
+    );
+    return sendJson(response, 201, {
+      message: "Booking request created.",
+      booking: {
+        id: booking.id,
+        activity: booking.activity,
+        companion: booking.companion,
+        location: booking.location,
+        date: booking.bookingDate,
+        time: booking.bookingTime,
+        notes: booking.notes,
+        status: booking.status,
+        createdAt: booking.createdAt
+      }
+    });
+  }
+
+  const cancelBooking = /^\/bookings\/([a-f0-9-]+)\/cancel$/i.exec(route);
+  if (cancelBooking) {
+    const activeSession = getSession(request);
+    if (!activeSession?.account) return sendJson(response, 401, { message: "Not signed in." });
+    const result = database.prepare(
+      "UPDATE bookings SET status = 'Cancelled' WHERE id = ? AND user_id = ? AND status = 'Pending'"
+    ).run(cancelBooking[1], activeSession.account.id);
+    if (result.changes === 0) {
+      return sendJson(response, 409, { message: "That booking cannot be cancelled." });
+    }
+    return sendJson(response, 200, { message: "Booking request cancelled." });
   }
 
   if (route === "/phone/send-code") {
@@ -641,6 +1054,160 @@ async function handleApi(request, response, url) {
   return sendJson(response, 404, { message: "Authentication route not found." });
 }
 
+async function handleAdminApi(request, response, url) {
+  if (request.method === "OPTIONS") {
+    const origin = request.headers.origin || "*";
+    response.writeHead(204, {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Credentials": "true",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400"
+    });
+    return response.end();
+  }
+
+  const route = url.pathname.slice("/api/admin".length) || "/";
+
+  if (request.method === "POST" && route === "/login") {
+    if (!adminEmail || !adminPasswordHash || adminPassword.length < 12) {
+      return sendJson(response, 503, {
+        message: "Admin sign-in is not configured. Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters in .env."
+      });
+    }
+    if (!allowAttempt(request)) {
+      return sendJson(response, 429, { message: "Too many attempts. Try again in 15 minutes." });
+    }
+
+    let body;
+    try {
+      body = await readBody(request);
+    } catch (error) {
+      return sendJson(response, 400, { message: error.message });
+    }
+
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    const suppliedPasswordHash = await scrypt(password, adminPasswordSalt, 64);
+    const emailHash = crypto.createHash("sha256").update(email).digest();
+    const configuredEmailHash = crypto.createHash("sha256").update(adminEmail).digest();
+    const emailMatches = crypto.timingSafeEqual(emailHash, configuredEmailHash);
+    const passwordMatches = crypto.timingSafeEqual(suppliedPasswordHash, adminPasswordHash);
+    if (!emailMatches || !passwordMatches) {
+      return sendJson(response, 401, { message: "Email or password is incorrect." });
+    }
+
+    return sendJson(response, 200, { email: adminEmail }, {
+      "Set-Cookie": createAdminSession(secureCookies())
+    });
+  }
+
+  if (request.method === "POST" && route === "/logout") {
+    const cookies = Object.fromEntries((request.headers.cookie || "").split(";").map(part => {
+      const [key, ...value] = part.trim().split("=");
+      return [key, value.join("=")];
+    }));
+    if (cookies.sangai_admin_session) {
+      const tokenHash = crypto.createHash("sha256").update(cookies.sangai_admin_session).digest("hex");
+      adminSessions.delete(tokenHash);
+    }
+    return sendJson(response, 200, { message: "Signed out." }, {
+      "Set-Cookie": "sangai_admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+    });
+  }
+
+  if (request.method !== "GET" && request.method !== "POST") {
+    return sendJson(response, 405, { message: "Method not allowed." });
+  }
+
+  const adminSession = getAdminSession(request);
+  if (!adminSession) return sendJson(response, 401, { message: "Admin sign-in required." });
+
+  if (request.method === "GET" && route === "/me") {
+    return sendJson(response, 200, { email: adminSession.email });
+  }
+
+  if (request.method === "GET" && route === "/overview") {
+    const counts = database.prepare(`
+      SELECT
+        (SELECT COUNT(*) FROM accounts) AS accounts,
+        (SELECT COUNT(*) FROM bookings) AS bookings,
+        (SELECT COUNT(*) FROM bookings WHERE status = 'Pending') AS pending,
+        (SELECT COUNT(*) FROM bookings WHERE status = 'Confirmed') AS confirmed,
+        (SELECT COUNT(*) FROM bookings WHERE status = 'Cancelled') AS cancelled,
+        (SELECT COUNT(*) FROM bookings WHERE status = 'Completed') AS completed
+    `).get();
+    const recentBookings = database.prepare(`
+      SELECT b.id, b.activity, b.location, b.booking_date AS date,
+        b.booking_time AS time, b.status, a.name AS customerName, a.email AS customerEmail
+      FROM bookings b
+      JOIN accounts a ON a.id = b.user_id
+      ORDER BY b.created_at DESC
+      LIMIT 6
+    `).all();
+    return sendJson(response, 200, { counts, recentBookings });
+  }
+
+  if (request.method === "GET" && route === "/accounts") {
+    const search = String(url.searchParams.get("q") || "").trim().slice(0, 100);
+    const searchPattern = `%${search}%`;
+    const accounts = database.prepare(`
+      SELECT a.id, a.name, a.email, a.phone, a.created_at AS createdAt,
+        a.phone_verified AS phoneVerified,
+        (SELECT COUNT(*) FROM bookings b WHERE b.user_id = a.id) AS bookingCount
+      FROM accounts a
+      WHERE ? = ''
+        OR a.name LIKE ? COLLATE NOCASE
+        OR COALESCE(a.email, '') LIKE ? COLLATE NOCASE
+        OR COALESCE(a.phone, '') LIKE ? COLLATE NOCASE
+      ORDER BY a.created_at DESC
+      LIMIT 500
+    `).all(search, searchPattern, searchPattern, searchPattern);
+    return sendJson(response, 200, { accounts });
+  }
+
+  if (request.method === "GET" && route === "/bookings") {
+    const status = String(url.searchParams.get("status") || "");
+    const validStatuses = ["Pending", "Confirmed", "Cancelled", "Completed"];
+    if (status && !validStatuses.includes(status)) {
+      return sendJson(response, 400, { message: "Choose a valid booking status." });
+    }
+    const bookings = database.prepare(`
+      SELECT b.id, b.activity, b.companion, b.location, b.booking_date AS date,
+        b.booking_time AS time, b.notes, b.status, b.created_at AS createdAt,
+        a.name AS customerName, a.email AS customerEmail, a.phone AS customerPhone
+      FROM bookings b
+      JOIN accounts a ON a.id = b.user_id
+      WHERE ? = '' OR b.status = ?
+      ORDER BY b.created_at DESC
+      LIMIT 500
+    `).all(status, status);
+    return sendJson(response, 200, { bookings });
+  }
+
+  const bookingStatusRoute = /^\/bookings\/([a-f0-9-]+)\/status$/i.exec(route);
+  if (request.method === "POST" && bookingStatusRoute) {
+    let body;
+    try {
+      body = await readBody(request);
+    } catch (error) {
+      return sendJson(response, 400, { message: error.message });
+    }
+    const validStatuses = ["Pending", "Confirmed", "Cancelled", "Completed"];
+    const status = String(body.status || "");
+    if (!validStatuses.includes(status)) {
+      return sendJson(response, 400, { message: "Choose a valid booking status." });
+    }
+
+    const result = database.prepare("UPDATE bookings SET status = ? WHERE id = ?")
+      .run(status, bookingStatusRoute[1]);
+    if (result.changes === 0) return sendJson(response, 404, { message: "Booking not found." });
+    return sendJson(response, 200, { message: "Booking status updated." });
+  }
+
+  return sendJson(response, 404, { message: "Admin route not found." });
+}
+
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -653,6 +1220,14 @@ const contentTypes = {
 
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
+  if (url.pathname.startsWith("/api/admin")) {
+    try {
+      return await handleAdminApi(request, response, url);
+    } catch (error) {
+      console.error("Admin request failed.", error);
+      return sendJson(response, 500, { message: "The admin request could not be completed." });
+    }
+  }
   if (url.pathname.startsWith("/api/auth")) {
     try {
       return await handleApi(request, response, url);
@@ -671,7 +1246,28 @@ const server = http.createServer(async (request, response) => {
     return;
   }
   const relativePath = requestedPath === "/" ? "index.html" : requestedPath.replace(/^\/+/, "");
-  const filePath = path.resolve(root, relativePath);
+  const viewPaths = {
+    "index.html": path.join("views", "index.html"),
+    "auth.html": path.join("views", "auth.html"),
+    "dashboard.html": path.join("views", "dashboard.html"),
+    "profile.html": path.join("views", "profile.html"),
+    "member-profile.html": path.join("views", "member-profile.html"),
+    "admin.html": path.join("views", "admin.html")
+  };
+  if (relativePath === "dashboard.html") {
+    const activeSession = getSession(request);
+    if (activeSession?.account) {
+      const profile = database.prepare(
+        "SELECT profile_completed_at FROM account_profiles WHERE user_id = ?"
+      ).get(activeSession.account.id);
+      if (!profile?.profile_completed_at) {
+        response.writeHead(302, { Location: "/profile.html" }).end();
+        return;
+      }
+    }
+  }
+
+  const filePath = path.resolve(root, viewPaths[relativePath] || relativePath);
   if (!filePath.startsWith(`${root}${path.sep}`) || filePath.startsWith(`${dataDirectory}${path.sep}`)) {
     response.writeHead(403).end("Forbidden");
     return;

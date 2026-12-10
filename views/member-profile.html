@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meet a Sangai community member and explore their favourite moments.">
+  <title>Meet a Sangai Member</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles/dashboard.css">
+  <link rel="stylesheet" href="/styles/profile.css">
+</head>
+
+<body class="dashboard-page member-profile-page">
+  <main class="member-profile-shell">
+    <header class="profile-topbar">
+      <a class="profile-brand" href="/index.html" aria-label="Sangai home">
+        <img src="/public/images/Logo.png" alt="Sangai संगै">
+      </a>
+      <nav class="member-profile-topbar-actions" aria-label="Profile actions">
+        <a class="profile-dashboard-link" href="/dashboard.html">
+          <span aria-hidden="true">←</span> <span>Back to dashboard</span>
+        </a>
+        <a class="profile-dashboard-link member-edit-profile-link" id="editMemberProfileLink" href="/profile.html" hidden>
+          <span aria-hidden="true">✎</span> <span>Edit profile</span>
+        </a>
+      </nav>
+    </header>
+
+    <p class="member-profile-loading" id="memberProfileLoading" role="status" aria-live="polite">
+      Getting this profile ready…
+    </p>
+    <p class="member-profile-notice" id="memberProfileNotice" role="alert" hidden></p>
+
+    <article class="member-profile-card" id="memberProfileCard" aria-labelledby="memberProfileName" hidden>
+      <div class="member-profile-cover" role="img" aria-label="Kathmandu at golden hour"></div>
+      <div class="member-profile-content">
+        <section class="member-profile-identity">
+          <div class="member-profile-avatar" aria-hidden="true">
+            <img id="memberProfilePhoto" alt="" hidden>
+            <span id="memberProfileInitials">S</span>
+          </div>
+          <div class="member-profile-heading">
+            <span class="step-eyebrow">A SANGAI COMMUNITY MEMBER</span>
+            <h1 id="memberProfileName"></h1>
+            <p class="member-profile-location">
+              <span aria-hidden="true">⌖</span>
+              <span id="memberProfileLocation"></span>
+            </p>
+          </div>
+        </section>
+
+        <div class="member-profile-bio" id="memberProfileBio"></div>
+
+        <section class="member-gallery-section" aria-labelledby="memberGalleryTitle">
+          <div class="member-gallery-heading">
+            <div>
+              <span class="step-eyebrow">LITTLE MOMENTS</span>
+              <h2 id="memberGalleryTitle">Photo gallery</h2>
+            </div>
+            <span class="member-gallery-count" id="memberGalleryCount" aria-live="polite"></span>
+          </div>
+          <div class="member-gallery-frame" id="memberGalleryFrame" aria-label="Profile photo carousel"
+            aria-roledescription="carousel" tabindex="0">
+            <button class="member-gallery-arrow member-gallery-previous" id="memberGalleryPrevious" type="button"
+              aria-label="Previous photo">
+              <span aria-hidden="true">←</span>
+            </button>
+            <img class="member-gallery-photo" id="memberGalleryPhoto" alt="" hidden>
+            <div class="member-gallery-empty" id="memberGalleryEmpty" hidden>
+              <span aria-hidden="true">✦</span>
+              <p>No gallery photos yet.</p>
+            </div>
+            <button class="member-gallery-arrow member-gallery-next" id="memberGalleryNext" type="button"
+              aria-label="Next photo">
+              <span aria-hidden="true">→</span>
+            </button>
+            <span class="member-gallery-position" id="memberGalleryPosition" aria-live="polite"></span>
+          </div>
+          <div class="member-gallery-dots" id="memberGalleryDots" aria-label="Choose a gallery photo"></div>
+          <p class="member-gallery-help" id="memberGalleryHelp">Swipe or use the arrows to see more photos.</p>
+        </section>
+
+        <section class="member-interests-section" aria-labelledby="memberInterestsTitle">
+          <h2 id="memberInterestsTitle">Things they enjoy</h2>
+          <div class="member-interest-list" id="memberProfileInterests"></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <script src="/public/js/member-profile.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sangai administration dashboard.">
+  <title>Admin — Sangai संगै</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles/admin.css">
+</head>
+
+<body class="admin-page">
+  <main class="login-shell" id="loginView">
+    <section class="login-card" aria-labelledby="adminLoginTitle">
+      <a class="login-brand" href="/index.html" aria-label="Sangai home">
+        <img src="/public/images/Logo.png" alt="Sangai">
+      </a>
+      <span class="eyebrow">PRIVATE WORKSPACE</span>
+      <h1 id="adminLoginTitle">Admin sign in</h1>
+      <p class="login-intro">Sign in with the administrator credentials configured for this server.</p>
+      <form id="adminLoginForm">
+        <label for="adminEmailInput">Admin email</label>
+        <input id="adminEmailInput" name="email" type="email" autocomplete="username" required>
+        <label for="adminPasswordInput">Password</label>
+        <input id="adminPasswordInput" name="password" type="password" autocomplete="current-password" required>
+        <p class="login-feedback" id="loginFeedback" role="alert" aria-live="polite" hidden></p>
+        <button class="primary-button login-button" id="loginButton" type="submit">Sign in securely</button>
+      </form>
+      <a class="back-link" href="/index.html">← Back to Sangai</a>
+    </section>
+  </main>
+
+  <div class="admin-layout" id="adminApp" hidden>
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <a class="admin-brand" href="/index.html">
+        <img src="/public/images/Logo.png" alt="Sangai">
+        <span>ADMIN</span>
+      </a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="admin-nav">
+        <button class="admin-nav-link active" type="button" data-section="overview" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span> Overview
+        </button>
+        <button class="admin-nav-link" type="button" data-section="accounts">
+          <span class="nav-icon" aria-hidden="true">♙</span> Accounts
+        </button>
+        <button class="admin-nav-link" type="button" data-section="bookings">
+          <span class="nav-icon" aria-hidden="true">▣</span> Bookings
+        </button>
+      </nav>
+      <a class="site-link" href="/index.html">← View website</a>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <span class="eyebrow">SANGAI MANAGEMENT</span>
+          <h1 id="sectionTitle">Overview</h1>
+        </div>
+        <div class="admin-identity">
+          <span class="admin-avatar" aria-hidden="true">A</span>
+          <span class="admin-email" id="adminIdentity"></span>
+          <button class="quiet-button" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <p class="admin-notice" id="adminNotice" role="status" aria-live="polite" hidden></p>
+
+        <section class="admin-section" id="overviewSection" aria-labelledby="overviewHeading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">AT A GLANCE</span>
+              <h2 id="overviewHeading">Platform overview</h2>
+            </div>
+            <button class="quiet-button" id="refreshOverview" type="button">Refresh data</button>
+          </div>
+          <div class="metrics-grid" aria-live="polite">
+            <article class="metric-card"><span>Accounts</span><strong id="accountMetric">—</strong><small>Registered members</small></article>
+            <article class="metric-card"><span>Bookings</span><strong id="bookingMetric">—</strong><small>All requests</small></article>
+            <article class="metric-card metric-pending"><span>Pending</span><strong id="pendingMetric">—</strong><small>Awaiting action</small></article>
+            <article class="metric-card metric-confirmed"><span>Confirmed</span><strong id="confirmedMetric">—</strong><small>Approved plans</small></article>
+          </div>
+          <section class="data-card" aria-labelledby="recentBookingsHeading">
+            <div class="card-heading">
+              <div><span class="eyebrow">LATEST ACTIVITY</span><h3 id="recentBookingsHeading">Recent bookings</h3></div>
+              <button class="text-button" type="button" data-section="bookings">All bookings <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Activity</th><th>Customer</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="recentBookingsTable"><tr><td class="table-empty" colspan="4">Loading bookings…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="admin-section" id="accountsSection" aria-labelledby="accountsHeading" hidden>
+          <div class="section-heading">
+            <div><span class="eyebrow">MEMBERS</span><h2 id="accountsHeading">Accounts</h2><p>Search and review registered member accounts.</p></div>
+          </div>
+          <section class="data-card">
+            <div class="toolbar">
+              <label class="search-box" for="accountSearch">
+                <span aria-hidden="true">⌕</span>
+                <input id="accountSearch" type="search" placeholder="Search name, email or phone">
+              </label>
+              <span class="result-count" id="accountResultCount"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Bookings</th><th>Joined</th></tr></thead>
+                <tbody id="accountsTable"><tr><td class="table-empty" colspan="5">Loading accounts…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="admin-section" id="bookingsSection" aria-labelledby="bookingsHeading" hidden>
+          <div class="section-heading">
+            <div><span class="eyebrow">REQUEST MANAGEMENT</span><h2 id="bookingsHeading">Bookings</h2><p>Review requests and update their status.</p></div>
+          </div>
+          <section class="data-card">
+            <div class="toolbar">
+              <label class="filter-box" for="bookingFilter">Status
+                <select id="bookingFilter">
+                  <option value="">All statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </label>
+              <span class="result-count" id="bookingResultCount"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="booking-table">
+                <thead><tr><th>Plan</th><th>Customer</th><th>Date &amp; time</th><th>Notes</th><th>Status</th><th>Update</th></tr></thead>
+                <tbody id="bookingsTable"><tr><td class="table-empty" colspan="6">Loading bookings…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+        <footer class="admin-footer">Sangai administration <span>Private to your configured administrator</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="/public/js/admin.js" defer></script>
+</body>
+
+</html>

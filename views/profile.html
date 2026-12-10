@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your Sangai profile and meet people for meaningful moments.">
+  <title>Let's get to know you! — Sangai संगै</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles/dashboard.css">
+  <link rel="stylesheet" href="/styles/profile.css">
+</head>
+
+<body class="dashboard-page profile-page profile-creation-page profile-checking">
+  <main class="profile-page-shell">
+    <header class="profile-topbar">
+      <a class="profile-brand" href="/index.html" aria-label="Sangai home">
+        <img src="/public/images/Logo.png" alt="Sangai संगै">
+      </a>
+      <span class="profile-topbar-note"><span aria-hidden="true">✦</span> A community for good company</span>
+    </header>
+
+    <section class="profile-page-intro" aria-labelledby="profilePageTitle">
+      <span class="profile-welcome-pill"><span aria-hidden="true">🌿</span> YOUR SANGAI STORY STARTS HERE</span>
+      <h1 id="profilePageTitle">Let's get to know you!</h1>
+      <p>Help us know you better — so we can find the right people, experiences and companions for you!</p>
+      <div class="profile-friendly-notes" aria-label="A few friendly reminders">
+        <span>✨ Your next adventure might start here!</span>
+        <span>💚 Good people make great memories.</span>
+        <span>☕ Coffee tastes better with good company.</span>
+      </div>
+    </section>
+
+    <p class="profile-loading" id="profileLoading" role="status" aria-live="polite">Getting your profile ready…</p>
+    <p class="profile-page-notice" id="profilePageNotice" role="alert" hidden></p>
+
+    <div class="profile-step-message" id="profileStepMessage" role="status" aria-live="polite">
+      <span class="profile-message-avatar" aria-hidden="true">☀️</span>
+      <span>Nice! We are getting to know you.</span>
+    </div>
+
+    <section class="profile-creation-layout" aria-label="Create your profile">
+      <aside class="profile-sticker-rail" aria-label="Sangai activities">
+        <div class="profile-sticker sticker-coffee"><span aria-hidden="true">☕</span><span>Coffee with great company</span></div>
+        <div class="profile-sticker sticker-motorcycle"><span aria-hidden="true">🏍️</span><span>Ride Together</span></div>
+        <div class="profile-sticker sticker-boots"><span aria-hidden="true">🥾</span><span>Hike Together</span></div>
+        <div class="profile-sticker sticker-mountains"><span aria-hidden="true">🏔️</span><span>Adventure Awaits</span></div>
+        <div class="profile-sticker sticker-camera"><span aria-hidden="true">📸</span><span>Capture Memories</span></div>
+        <div class="profile-sticker sticker-friends"><span aria-hidden="true">🧑‍🤝‍🧑</span><span>Together is better</span></div>
+        <div class="profile-sticker sticker-backpack"><span aria-hidden="true">🎒</span><span>Explore Together</span></div>
+        <div class="profile-sticker sticker-picnic"><span aria-hidden="true">🧺</span><span>Good Vibes</span></div>
+      </aside>
+
+      <aside class="profile-community-art" aria-label="A few Sangai moments">
+        <p class="profile-art-handwritten">Let's make more memories... Together! <span aria-hidden="true">♡</span></p>
+        <figure class="profile-memory-card profile-memory-card-adventure">
+          <img src="/public/images/profile-explore-together.jpg" alt="">
+          <figcaption>Explore Together <span aria-hidden="true">♡</span></figcaption>
+        </figure>
+        <div class="profile-art-note">
+          <span class="profile-art-note-title">Show us what you love!</span>
+          <p>Biking? Hiking? Coffee? Travel? Or just good company?</p>
+          <strong>Let's find your perfect match.</strong>
+        </div>
+        <figure class="profile-memory-card profile-memory-card-friends">
+          <img src="/public/images/profile-community-moments.jpg" alt="">
+          <figcaption>Good People <span aria-hidden="true">♡</span></figcaption>
+        </figure>
+      </aside>
+
+      <form class="profile-editor" id="accountProfileForm" aria-busy="true" novalidate>
+        <div class="profile-main-card">
+          <div class="profile-progress">
+            <div class="profile-progress-heading">
+              <span class="profile-progress-label" id="profileStepLabel">Step 1 of 3</span>
+              <span class="profile-progress-note">Just a few little things ✨</span>
+            </div>
+            <div class="profile-progress-track" role="progressbar" aria-label="Profile setup progress" aria-valuemin="1"
+              aria-valuemax="3" aria-valuenow="1" aria-valuetext="Step 1 of 3">
+              <span class="profile-progress-fill" id="profileProgressFill"></span>
+            </div>
+            <ol class="profile-step-list" aria-label="Profile creation steps">
+              <li class="is-current" aria-current="step" data-step-indicator="1">
+                <span class="step-number">1</span><span>About you</span>
+              </li>
+              <li data-step-indicator="2">
+                <span class="step-number">2</span><span>Your interests</span>
+              </li>
+              <li data-step-indicator="3">
+                <span class="step-number">3</span><span>Your introduction</span>
+              </li>
+            </ol>
+          </div>
+
+          <section class="wizard-step" data-step="1" aria-labelledby="aboutStepTitle">
+            <div class="step-heading">
+              <span class="step-eyebrow">FIRST, THE BASICS</span>
+              <h2 id="aboutStepTitle" tabindex="-1">A little about you</h2>
+              <p>Tell us a little about yourself. We'd love to know what makes you, YOU!</p>
+            </div>
+
+            <div class="profile-photo-row">
+              <div class="profile-photo-preview" aria-hidden="true">
+                <img id="profilePhotoPreview" alt="" hidden>
+                <span id="profilePhotoPlaceholder">S</span>
+              </div>
+              <div class="profile-photo-copy">
+                <label class="profile-upload-target" for="profilePicture">
+                  <span class="upload-icon" aria-hidden="true">↑</span>
+                  <span>Add a profile photo <span class="optional-label">· optional</span></span>
+                  <input id="profilePicture" name="profilePictureFile" type="file"
+                    accept="image/jpeg,image/png,image/webp" aria-describedby="profilePhotoHint">
+                </label>
+                <p class="profile-photo-hint" id="profilePhotoHint">A friendly face makes introductions easier. PNG, JPEG, or WebP · up to 1 MB.</p>
+                <button class="remove-photo-button" id="removeProfilePicture" type="button" hidden>Remove photo</button>
+              </div>
+            </div>
+
+            <section class="profile-gallery-editor" aria-labelledby="galleryEditorTitle">
+              <div class="profile-gallery-heading">
+                <div>
+                  <h3 id="galleryEditorTitle">A few moments from your world</h3>
+                  <p>Share up to five photos of your favourite places, activities and everyday moments.</p>
+                </div>
+                <span class="profile-gallery-count" id="profileGalleryCount">0 / 5</span>
+              </div>
+              <label class="gallery-upload-button" for="profileGalleryInput">
+                <span aria-hidden="true">＋</span> Add photos
+                <input id="profileGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" multiple
+                  aria-describedby="profileGalleryHint">
+              </label>
+              <p class="profile-gallery-hint" id="profileGalleryHint">PNG, JPEG, or WebP · up to 1 MB per photo.</p>
+              <p class="profile-gallery-error" id="profileGalleryError" role="alert" hidden></p>
+              <div class="profile-gallery-grid" id="profileGalleryGrid" aria-label="Your profile gallery"></div>
+            </section>
+
+            <div class="profile-fields-grid">
+              <label class="form-field profile-field-wide" for="profileFullName">What should we call you?
+                <input id="profileFullName" name="name" type="text" minlength="2" maxlength="80" autocomplete="name"
+                  placeholder="Your name" required>
+              </label>
+              <label class="form-field profile-field-wide" for="profileLocation">Where do you call home?
+                <input id="profileLocation" name="location" type="text" minlength="2" maxlength="120"
+                  autocomplete="address-level2" placeholder="e.g. Kathmandu" required>
+              </label>
+              <label class="form-field profile-field-wide" for="profilePhoneNumber">Phone number <span
+                  class="optional-label">· optional</span>
+                <input id="profilePhoneNumber" name="profilePhone" type="tel" maxlength="24" autocomplete="tel"
+                  pattern="[+]?[0-9\s]{7,20}" placeholder="+977 98XXXXXXXX">
+              </label>
+            </div>
+          </section>
+
+          <section class="wizard-step" data-step="2" aria-labelledby="interestsStepTitle" hidden>
+            <div class="step-heading">
+              <span class="step-eyebrow">THE FUN PART</span>
+              <h2 id="interestsStepTitle" tabindex="-1">What makes you light up?</h2>
+              <p>Pick the things you'd enjoy sharing with someone. Choose as many as you like.</p>
+            </div>
+
+            <fieldset class="interest-fieldset" id="interestFieldset" aria-describedby="interestHint interestError">
+              <legend class="visually-hidden">Choose at least one interest or activity</legend>
+              <div class="interest-grid">
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Coffee and Cafes"><span class="interest-emoji" aria-hidden="true">☕</span><span>Coffee and Cafes</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Biking"><span class="interest-emoji" aria-hidden="true">🏍️</span><span>Biking</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Hiking"><span class="interest-emoji" aria-hidden="true">🥾</span><span>Hiking</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Travelling"><span class="interest-emoji" aria-hidden="true">🧭</span><span>Travelling</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Photography"><span class="interest-emoji" aria-hidden="true">📸</span><span>Photography</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Movies"><span class="interest-emoji" aria-hidden="true">🎬</span><span>Movies</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Food Exploration"><span class="interest-emoji" aria-hidden="true">🍜</span><span>Food Exploration</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Sports"><span class="interest-emoji" aria-hidden="true">⚽</span><span>Sports</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Music"><span class="interest-emoji" aria-hidden="true">🎵</span><span>Music</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Group Hangouts"><span class="interest-emoji" aria-hidden="true">🧑‍🤝‍🧑</span><span>Group Hangouts</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Gaming"><span class="interest-emoji" aria-hidden="true">🎮</span><span>Gaming</span><span class="interest-check" aria-hidden="true">✓</span></label>
+                <label class="interest-card"><input type="checkbox" name="interestOption" value="Nature Exploration"><span class="interest-emoji" aria-hidden="true">🌿</span><span>Nature Exploration</span><span class="interest-check" aria-hidden="true">✓</span></label>
+              </div>
+              <p class="interest-hint" id="interestHint">A shared interest is a lovely way to start a conversation.</p>
+              <p class="interest-error" id="interestError" role="alert" hidden></p>
+            </fieldset>
+
+            <label class="form-field profile-field-wide custom-interest-field" for="profileCustomInterests">Have another favourite?
+              <span class="field-hint">Add your own interests, separated by commas.</span>
+              <input id="profileCustomInterests" name="customInterests" type="text" maxlength="300"
+                placeholder="e.g. pottery, birdwatching">
+            </label>
+          </section>
+
+          <section class="wizard-step" data-step="3" aria-labelledby="introductionStepTitle" hidden>
+            <div class="step-heading">
+              <span class="step-eyebrow">YOUR STORY</span>
+              <h2 id="introductionStepTitle" tabindex="-1">Introduce yourself</h2>
+              <p>Tell the community who you are and what kind of moments you'd like to share.</p>
+            </div>
+
+            <div class="profile-writing-prompts" aria-label="Ideas for your introduction">
+              <span>💬 A little about me</span>
+              <span>🤝 A companion I'm looking for</span>
+              <span>🌟 Things I love doing</span>
+            </div>
+            <label class="form-field profile-field-wide" for="profileBio">Your introduction
+              <textarea id="profileBio" name="bio" minlength="10" maxlength="500" rows="6"
+                placeholder="I'm someone who loves… I'd be happy to meet a companion who… My favourite way to spend a day is…" required></textarea>
+              <span class="bio-character-count" id="bioCharacterCount">0 / 500</span>
+            </label>
+
+            <section class="profile-preview-card" aria-labelledby="profilePreviewTitle">
+              <div class="profile-preview-avatar">
+                <img id="profilePreviewPhoto" alt="" hidden>
+                <span id="profilePreviewInitial">S</span>
+              </div>
+              <div class="profile-preview-copy">
+                <span class="profile-preview-kicker">A LITTLE PREVIEW</span>
+                <h3 id="profilePreviewTitle"><span id="profilePreviewName">Your name</span><span aria-hidden="true"> · </span><span id="profilePreviewLocation">Your city</span></h3>
+                <p id="profilePreviewBio">Your lovely introduction will appear here.</p>
+                <div class="profile-preview-interests" id="profilePreviewInterests"><span>Your interests will show here</span></div>
+              </div>
+            </section>
+          </section>
+
+          <div class="profile-form-actions">
+            <button class="secondary-button" id="previousStepButton" type="button" hidden>
+              <span aria-hidden="true">←</span> Back
+            </button>
+            <p class="form-feedback" id="profileFormFeedback" role="status" aria-live="polite" aria-atomic="true"></p>
+            <button class="primary-button profile-next-button" id="nextStepButton" type="button">
+              Continue <span aria-hidden="true">→</span>
+            </button>
+            <button class="primary-button profile-next-button" id="saveProfileButton" type="submit" hidden>
+              Create my profile <span aria-hidden="true">✨</span>
+            </button>
+          </div>
+        </div>
+        <div class="profile-celebration" id="profileCelebration" aria-hidden="true"></div>
+      </form>
+    </section>
+
+    <footer class="profile-page-footer">There's room for everyone around the table. <span aria-hidden="true">💚</span></footer>
+  </main>
+
+  <script src="/public/js/profile.js"></script>
+</body>
+
+</html>

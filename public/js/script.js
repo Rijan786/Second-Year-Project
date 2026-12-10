@@ -2,9 +2,7 @@
    SANGAI — JavaScript
    ======================================== */
 
-const authApiBase = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-  ? `${location.protocol}//${location.hostname}:5000`
-  : '';
+const authApiBase = '';
 
 // --- Navbar scroll effect ---
 const navbar = document.getElementById('navbar');

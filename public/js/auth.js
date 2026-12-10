@@ -1,9 +1,7 @@
 
 // SANGAI AUTH.JS
 
-const API = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
-    ? `${location.protocol}//${location.hostname}:5000/api/auth`
-    : "/api/auth";
+const API = "/api/auth";
 
 // 1. Switch between Login and Signup
 function switchTab(tab) {
@@ -92,7 +90,7 @@ function message(text, type = "success") {
 function finishAuthentication(result) {
     localStorage.setItem("sangai_current_user", JSON.stringify(result.user));
     sessionStorage.setItem("sangai_auth_success", result.message || "Signed in successfully.");
-    location.href = "index.html";
+    location.href = "/dashboard.html";
 }
 
 

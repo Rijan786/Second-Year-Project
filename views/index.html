@@ -12,7 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles/styles.css">
 </head>
 
 <body>
@@ -21,12 +21,21 @@
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="index.html" class="nav-logo">
-        <img src="Images/Logo.png" alt="Sangai Logo" class="nav-logo-img">
+        <img src="/public/images/Logo.png" alt="Sangai Logo" class="nav-logo-img">
       </a>
       <ul class="nav-links" id="navLinks">
         <li><a href="index.html" class="nav-link active">Home</a></li>
         <li><a href="about.html" class="nav-link">About Us</a></li>
         <li><a href="contact.html" class="nav-link">Contact Us</a></li>
+        <li>
+          <a href="/profile.html?view=1" class="nav-link profile-nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+            </svg>
+            <span>Profile</span>
+          </a>
+        </li>
       </ul>
       <!-- Auth Buttons (shown when logged out) -->
       <div class="nav-auth-buttons" id="navAuthButtons">
@@ -69,13 +78,13 @@
   <!-- ===== HERO SECTION ===== -->
   <section class="hero" id="hero">
     <div class="hero-bg">
-      <img src="Images/hero-bg.jpg" alt="Travelers enjoying Kathmandu" class="hero-bg-img">
+      <img src="/public/images/hero-bg.jpg" alt="Travelers enjoying Kathmandu" class="hero-bg-img">
       <div class="hero-overlay"></div>
     </div>
 
     <div class="hero-content">
       <div class="hero-logo-badge">
-        <img src="Images/Logo.png" alt="Sangai Logo" class="hero-logo-img">
+        <img src="/public/images/Logo.png" alt="Sangai Logo" class="hero-logo-img">
       </div>
 
       <h1 class="hero-title">
@@ -186,7 +195,7 @@
   </section>
 
   <div class="site-toast" id="authSuccessToast" role="status" aria-live="polite" aria-atomic="true"></div>
-  <script src="script.js"></script>
+  <script src="/public/js/script.js"></script>
 </body>
 
 </html>

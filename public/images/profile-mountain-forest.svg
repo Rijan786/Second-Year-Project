@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1200" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="900" y1="0" x2="900" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D9E8E8"/>
+      <stop offset=".48" stop-color="#F4E8D0"/>
+      <stop offset="1" stop-color="#D8E1C9"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="1260" y1="110" x2="1260" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE7A8"/>
+      <stop offset="1" stop-color="#E9B878" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="farMountain" x1="900" y1="285" x2="900" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7BBC0"/>
+      <stop offset="1" stop-color="#809C98"/>
+    </linearGradient>
+    <linearGradient id="middleMountain" x1="900" y1="440" x2="900" y2="940" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#718F82"/>
+      <stop offset="1" stop-color="#587963"/>
+    </linearGradient>
+    <linearGradient id="forest" x1="900" y1="700" x2="900" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#536F57"/>
+      <stop offset="1" stop-color="#344F3D"/>
+    </linearGradient>
+    <linearGradient id="foreground" x1="900" y1="850" x2="900" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#405D47"/>
+      <stop offset="1" stop-color="#263F34"/>
+    </linearGradient>
+    <filter id="softBlur" x="0" y="0" width="1800" height="1200" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1800v1200H0z"/>
+  <circle cx="1260" cy="275" r="152" fill="url(#sun)" opacity=".8"/>
+  <g fill="#fff" opacity=".38" filter="url(#softBlur)">
+    <ellipse cx="355" cy="267" rx="190" ry="33"/>
+    <ellipse cx="1475" cy="454" rx="244" ry="31"/>
+    <ellipse cx="846" cy="372" rx="171" ry="25"/>
+  </g>
+  <path fill="url(#farMountain)" d="m0 719 197-222 125 116 211-314 154 208 191-278 204 273 129-149 224 279 150-126 215 214v480H0V719Z"/>
+  <path fill="#D9E1D9" d="m533 299 154 208 74-88-126-73-48-78-54 31Zm345-70 204 273 80-92-91 18-88-109-40-90-65 68Zm-681 268 125 116 41-47-91-6-38-63-37 0Zm1228 104 150-126 120 118-81-32-37-58-82 56-70 42Z" opacity=".85"/>
+  <path fill="url(#middleMountain)" d="m0 824 190-160 142 101 218-236 168 171 189-222 180 199 126-102 183 152 142-143 262 190v426H0V824Z"/>
+  <path fill="#D5DFD4" d="m550 529 168 171 88-99-120 29-78-73-58-28Zm357-51 180 199 81-73-114 23-72-87-75-62Zm-717 186 142 101 66-59-121 26-87-68Zm1178 63 142-143 108 78-97-15-64 61-89 19Z" opacity=".72"/>
+  <path fill="#D8CDAE" d="M0 852c173-57 333-64 482-22 174 49 296 64 448 15 186-60 365-69 515-14 123 45 239 48 355 7v362H0V852Z" opacity=".74"/>
+  <path fill="url(#forest)" d="M0 882c156-67 295-70 430-14 123 50 217 50 352 0 165-62 281-62 421-4 137 57 253 49 369-17 84-48 160-60 228-43v396H0V882Z"/>
+  <g fill="#344F3D">
+    <path d="m75 1029 75-184 75 184h-42v74h-66v-74H75Zm213 25 64-159 65 159h-36v65h-57v-65h-36Zm1220-37 72-177 73 177h-40v80h-65v-80h-40Zm177 30 55-135 56 135h-32v61h-48v-61h-31Zm-1430 47 49-120 50 120h-28v54h-43v-54h-28Z"/>
+    <path d="m365 1100 93-226 94 226h-52v87h-83v-87h-52Zm286-8 71-173 72 173h-40v72h-63v-72h-40Zm697 34 85-207 86 207h-48v80h-75v-80h-48Zm-191-17 62-151 63 151h-35v64h-55v-64h-35Z"/>
+  </g>
+  <path fill="url(#foreground)" d="M0 1056c143-50 269-45 387 15 122 61 235 62 373 2 157-68 300-67 449 2 133 62 249 60 372-8 83-46 156-52 219-33v166H0v-144Z"/>
+  <g fill="#294237">
+    <path d="m0 1197 98-236 99 236h-54v3H54v-3H0Zm1458 3 107-257 108 257h-60v5h-95v-5h-60Zm-1139-1 75-181 76 181h-42v4h-67v-4h-42Zm1030 1 77-187 78 187h-43v4h-69v-4h-43Zm-532 0 90-219 91 219h-50v4h-81v-4h-50Z"/>
+  </g>
+  <g fill="#F6E7C8" opacity=".72">
+    <circle cx="276" cy="942" r="4"/><circle cx="302" cy="970" r="3"/><circle cx="1533" cy="900" r="4"/>
+    <circle cx="1504" cy="946" r="3"/><circle cx="1010" cy="1016" r="4"/><circle cx="1043" cy="985" r="3"/>
+    <circle cx="675" cy="941" r="3"/><circle cx="704" cy="972" r="4"/><circle cx="1274" cy="1055" r="3"/>
+  </g>
+</svg>
